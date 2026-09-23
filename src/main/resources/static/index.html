@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue-Green Deployment Dashboard</title>
+    <meta name="description" content="Blue-Green Deployment Environment Dashboard - Zero Downtime Deployment Demo">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon" id="logoIcon">
+                    <span class="logo-dot"></span>
+                </div>
+                <div class="logo-text">
+                    <h1>Blue-Green Deploy</h1>
+                    <span class="logo-subtitle">Zero Downtime Deployment</span>
+                </div>
+            </div>
+            <div class="header-badge" id="envBadge">
+                <span class="badge-dot"></span>
+                <span class="badge-text" id="envBadgeText">Loading...</span>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <!-- Environment Card -->
+            <div class="card card-environment" id="envCard">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-label">ACTIVE ENVIRONMENT</span>
+                    <div class="status-indicator" id="statusIndicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Healthy</span>
+                    </div>
+                </div>
+                <div class="env-display">
+                    <div class="env-name" id="envName">—</div>
+                    <div class="env-version" id="envVersion">v—</div>
+                </div>
+                <div class="env-meta">
+                    <div class="meta-item">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        <div>
+                            <span class="meta-label">Uptime</span>
+                            <span class="meta-value" id="uptime">—</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        <div>
+                            <span class="meta-label">Hostname</span>
+                            <span class="meta-value mono" id="hostname">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="card card-stat">
+                    <div class="card-glow"></div>
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Memory Used</span>
+                        <span class="stat-value" id="memUsed">— MB</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" id="memBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="card card-stat">
+                    <div class="card-glow"></div>
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Processors</span>
+                        <span class="stat-value" id="processors">—</span>
+                    </div>
+                </div>
+
+                <div class="card card-stat">
+                    <div class="card-glow"></div>
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Java Version</span>
+                        <span class="stat-value mono" id="javaVersion">—</span>
+                    </div>
+                </div>
+
+                <div class="card card-stat">
+                    <div class="card-glow"></div>
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Last Updated</span>
+                        <span class="stat-value" id="lastUpdated">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Architecture Diagram -->
+            <div class="card card-architecture">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-label">ARCHITECTURE</span>
+                </div>
+                <div class="arch-diagram">
+                    <div class="arch-node arch-user">
+                        <div class="arch-node-icon">👤</div>
+                        <span>Users</span>
+                    </div>
+                    <div class="arch-arrow">
+                        <div class="arch-arrow-line"></div>
+                        <div class="arch-arrow-head">›</div>
+                    </div>
+                    <div class="arch-node arch-nginx">
+                        <div class="arch-node-icon">⚡</div>
+                        <span>Nginx LB</span>
+                        <span class="arch-port">:80</span>
+                    </div>
+                    <div class="arch-arrow">
+                        <div class="arch-arrow-line active-line"></div>
+                        <div class="arch-arrow-head">›</div>
+                    </div>
+                    <div class="arch-targets">
+                        <div class="arch-node arch-blue" id="archBlue">
+                            <div class="arch-node-icon">🔵</div>
+                            <span>Blue</span>
+                            <span class="arch-port">:8081</span>
+                        </div>
+                        <div class="arch-node arch-green" id="archGreen">
+                            <div class="arch-node-icon">🟢</div>
+                            <span>Green</span>
+                            <span class="arch-port">:8082</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>Blue-Green Deployment Demo</span>
+            <span class="footer-sep">•</span>
+            <span>Spring Boot + Docker + Nginx</span>
+        </footer>
+    </div>
+
+    <script>
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Failed to fetch status:', error);
+                document.getElementById('statusIndicator').classList.add('error');
+                document.querySelector('.status-text').textContent = 'Unreachable';
+            }
+        }
+
+        function updateDashboard(data) {
+            const isBlue = data.environment === 'BLUE';
+            const envClass = isBlue ? 'env-blue' : 'env-green';
+
+            // Update environment display
+            document.getElementById('envName').textContent = data.environment;
+            document.getElementById('envVersion').textContent = 'v' + data.version;
+            document.getElementById('envBadgeText').textContent = data.environment;
+
+            // Apply theme
+            document.body.className = envClass;
+            document.getElementById('envCard').classList.add(envClass);
+            document.getElementById('envBadge').classList.add(envClass);
+
+            // Update stats
+            document.getElementById('uptime').textContent = data.uptime;
+            document.getElementById('hostname').textContent = data.hostname;
+            document.getElementById('processors').textContent = data.processors + ' cores';
+            document.getElementById('javaVersion').textContent = data.javaVersion;
+
+            // Memory
+            const mem = data.memory;
+            document.getElementById('memUsed').textContent = mem.usedMB + ' / ' + mem.maxMB + ' MB';
+            const memPercent = Math.round((mem.usedMB / mem.maxMB) * 100);
+            document.getElementById('memBar').style.width = memPercent + '%';
+
+            // Timestamp
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent =
+                now.toLocaleTimeString('en-US', { hour12: false });
+
+            // Update architecture highlights
+            if (isBlue) {
+                document.getElementById('archBlue').classList.add('active');
+                document.getElementById('archGreen').classList.remove('active');
+            } else {
+                document.getElementById('archGreen').classList.add('active');
+                document.getElementById('archBlue').classList.remove('active');
+            }
+
+            // Status indicator
+            document.getElementById('statusIndicator').classList.remove('error');
+            document.getElementById('statusIndicator').classList.add('healthy');
+            document.querySelector('.status-text').textContent = 'Healthy';
+        }
+
+        // Initial fetch
+        fetchStatus();
+
+        // Auto-refresh every 3 seconds
+        setInterval(fetchStatus, 3000);
+    </script>
+</body>
+</html>

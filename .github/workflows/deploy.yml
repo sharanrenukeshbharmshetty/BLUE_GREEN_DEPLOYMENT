@@ -1,0 +1,129 @@
+name: Blue-Green CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  JAVA_VERSION: '17'
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/blue-green-app
+
+jobs:
+  # ── Build & Test ──────────────────────────
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build with Maven
+        run: ./mvnw clean package -DskipTests -q
+
+      - name: Run tests
+        run: ./mvnw test
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: target/*.jar
+          retention-days: 7
+
+  # ── Docker Build ───────────────────────────
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download JAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-jar
+          path: target/
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: |
+            blue-green-app:latest
+            blue-green-app:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── Integration Test ───────────────────────
+  integration-test:
+    name: Integration Test
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download JAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-jar
+          path: target/
+
+      - name: Start Blue-Green stack
+        run: docker compose up --build -d
+
+      - name: Wait for services to be healthy
+        run: |
+          echo "Waiting for services..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8081/health > /dev/null 2>&1 && \
+               curl -sf http://localhost:8082/health > /dev/null 2>&1; then
+              echo "All services are healthy!"
+              break
+            fi
+            echo "Attempt $i/30 - waiting..."
+            sleep 5
+          done
+
+      - name: Test Blue environment
+        run: |
+          response=$(curl -s http://localhost:8081/api/status)
+          echo "Blue response: $response"
+          echo "$response" | grep -q '"environment" : "BLUE"' || (echo "FAIL: Blue env not correct" && exit 1)
+
+      - name: Test Green environment
+        run: |
+          response=$(curl -s http://localhost:8082/api/status)
+          echo "Green response: $response"
+          echo "$response" | grep -q '"environment" : "GREEN"' || (echo "FAIL: Green env not correct" && exit 1)
+
+      - name: Test Nginx load balancer
+        run: |
+          response=$(curl -s http://localhost/)
+          echo "LB response: $response"
+
+      - name: Test admin panel
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
+          echo "Admin panel HTTP status: $response"
+          [ "$response" = "200" ] || (echo "FAIL: Admin panel not accessible" && exit 1)
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
