@@ -1,0 +1,26 @@
+name: Config & Controller Checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  verify:
+    name: Verify Compose Config & Controller Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate Docker Compose configuration
+        run: docker compose -f docker-compose.yml config -q
+
+      - name: Validate controller Python syntax
+        run: python3 -m py_compile controller/controller.py

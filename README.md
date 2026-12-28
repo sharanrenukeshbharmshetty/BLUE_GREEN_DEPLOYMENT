@@ -83,7 +83,7 @@ First, compile the Spring Boot application and start all Docker containers in th
 ./mvnw clean package -DskipTests
 
 # Build Docker images and start the stack detached
-docker-compose up --build -d
+docker compose up --build -d
 ```
 *At this stage: Blue is Active, Green is Idle, Nginx is routing, and Prometheus is scraping.*
 
@@ -125,7 +125,7 @@ docker logs -f deployment-controller
 ### 5. Shut Down and Clean Up
 When you are done testing, completely shut down the environment and remove the containers:
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ---
