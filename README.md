@@ -5,6 +5,11 @@
   
   <h1>Advanced Blue-Green Deployment Architecture</h1>
   <p><b>Featuring Zero-Downtime Releases, Shadow Traffic Mirroring, & Automated Rollbacks</b></p>
+  <p>
+    <a href="https://github.com/sharanrenukeshbharmshetty/BLUE_GREEN_DEPLOYMENT/actions/workflows/verify.yml">
+      <img src="https://github.com/sharanrenukeshbharmshetty/BLUE_GREEN_DEPLOYMENT/actions/workflows/verify.yml/badge.svg" alt="Config & Controller Checks"/>
+    </a>
+  </p>
 </div>
 
 ---
