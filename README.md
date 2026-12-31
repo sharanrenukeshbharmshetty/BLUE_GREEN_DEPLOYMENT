@@ -144,6 +144,24 @@ docker compose down
 
 ---
 
+## 📂 Project Structure
+
+```text
+├── src/                        # Spring Boot application source
+├── controller/
+│   ├── controller.py           # Automated Prometheus rollback controller
+│   └── Dockerfile              # Controller container image
+├── admin/                      # Admin control panel UI (index.html, app.js, style.css, nginx.conf)
+├── prometheus/prometheus.yml   # Metrics scrape configuration
+├── nginx.conf                  # Primary & shadow traffic mirroring config
+├── Dockerfile                  # Spring Boot container build
+├── docker-compose.yml          # Full stack orchestration
+├── switch.sh & switch.ps1      # Manual blue/green switch helper scripts
+└── .github/workflows/          # CI/CD and read-only config/controller checks
+```
+
+---
+
 ## 📊 Analysis Results & Why This Matters
 By implementing this architecture, we have achieved:
 1. **100% Uptime:** Zero packets are lost during the switch from Blue to Green.
